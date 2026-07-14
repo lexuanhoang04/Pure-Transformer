@@ -3,3 +3,4 @@ __pycache__/
 external/
 logs/
 tokenizer.json
+*.wip.bak

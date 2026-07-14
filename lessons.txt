@@ -1,8 +1,0 @@
-# to copy weights
-- use copy_ (this can be used with tensor)
-
-- for most of the module like Linear, we can use weight to access the tensor 
-- module Parameter is already a tensor
-
-# to break things into many parts, put the things we want to break as last dimension 
-if we want to break D into many heads, put it as last dimension
