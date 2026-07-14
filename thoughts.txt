@@ -1,0 +1,32 @@
+attn_mask vs padding_mask
+
+    if attn_mask is not None:
+        if attn_mask.dtype == torch.bool:
+            attn_output_weights.masked_fill_(attn_mask, float("-inf"))
+        else:
+            attn_output_weights += attn_mask
+
+    if key_padding_mask is not None:
+        attn_output_weights = attn_output_weights.view(
+            bsz, self.num_heads, tgt_len, src_len
+        )
+        attn_output_weights = attn_output_weights.masked_fill(
+            key_padding_mask.unsqueeze(1).unsqueeze(2),
+            float("-inf"),
+        )
+        attn_output_weights = attn_output_weights.view(
+            bsz * self.num_heads, tgt_len, src_len
+        )
+
+
+    As I am seeing here, the attn_mask is used straight forward : converting the attn to inf
+
+    - but for key_padding_mask, the way it is used is that: i mean the mechanism is the same
+        + but firstly, they have to reshape the attention weights in to shape 
+            (B, num_heads, tgt_len, src_len)
+        + but how is this even possible? i thought the attention weights should only have shape 
+            (B, num_heads, tgt_len, tgt_len) or (B, num_heads, src_len, src_len)
+
+        + key_padding mask has shape (B, tgt_len) or (B, src_len); if unsqueeze, then it has shape (B, )
+
+    - hold on, 

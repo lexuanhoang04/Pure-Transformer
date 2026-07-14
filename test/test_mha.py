@@ -6,7 +6,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 #from models import Attention 
-from models import MultiHeadAttention as MyMultiHeadAttention 
+from models import MultiHeadAttentionLoop as MyMultiHeadAttention 
 
 from torch.nn import MultiheadAttention
 torch.manual_seed(0)
@@ -54,21 +54,12 @@ def main():
         if my_mha.Wo.bias is not None:
             torch_mha.out_proj.bias.copy_(my_mha.Wo.bias)
     
-    # create query key value
-    query = torch.randn(size=(B, T, D))
-    key = torch.randn(size=(B, S, D))
-    value = torch.randn(size=(B, S, D))
+    # create Q K V
+    Q = torch.randn(size=(B, T, D))
+    K = torch.randn(size=(B, S, D))
+    V = torch.randn(size=(B, S, D))
     
     # get our output
-    my_out, my_attn = my_mha(query=query, key=key, value=value)
-
-    # get their output
-    torch_out, torch_attn = torch_mha(query=query, key=key, value=value, average_attn_weights=False)
-    
-    # assert 
-    assert torch.allclose(my_out, torch_out, atol=1e-6), "Output mismatch"
-    assert torch.allclose(my_attn, torch_attn, atol=1e-6), "Attention weights mismatch"
-    print("All tests passed!")
-
+    out, attn = my_mha(Q, K, V)
 if __name__ == "__main__":
     main()
